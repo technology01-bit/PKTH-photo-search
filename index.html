@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<title>PKTH photo search</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Charmonman:wght@700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F2FD;
+    --surface: #FFFFFF;
+    --line: #E7DEF8;
+    --primary: #7546CB;
+    --primary-hover: #6336B6;
+    --primary-soft: #F1EAFD;
+    --primary-tint: #DCCBF8;
+    --ink: #2E2347;
+    --muted: #776C90;
+    --pink: #E58AC8;
+    --warn: #C2416B;
+    --shadow: 0 12px 32px rgba(92, 61, 160, .10), 0 2px 6px rgba(92, 61, 160, .06);
+    --font: 'Mali', system-ui, sans-serif;
+    --script: 'Charmonman', 'Mali', cursive;
+    --header-h: 62px;
+    --tab-h: 70px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 38% at 0% 0%, #E6DAFF 0, rgba(230, 218, 255, 0) 70%),
+      radial-gradient(55% 34% at 100% 6%, #FBE2F3 0, rgba(251, 226, 243, 0) 70%),
+      linear-gradient(180deg, #F3EDFD 0%, #FAF8FF 55%, #F6F2FD 100%);
+  }
+  body.noscroll { overflow: hidden; }
+  button, input, label { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--primary-tint); outline-offset: 2px; }
+  .i { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- ปุ่ม ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.3;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background-color .15s, box-shadow .15s, transform .1s, opacity .2s;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: default; transform: none; pointer-events: none; }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 20px rgba(117, 70, 203, .28); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); }
+  .btn-soft:hover { background: #E8DDFC; }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-lg { min-height: 56px; font-size: 17px; border-radius: 16px; }
+  .btn-sm { min-height: 38px; padding: 6px 14px; font-size: 14.5px; border-radius: 11px; }
+  .btn-block { width: 100%; }
+  .btn.ready { background: #5B2FB0; box-shadow: 0 0 0 4px var(--primary-tint), 0 8px 20px rgba(117, 70, 203, .3); }
+  .btn.on { background: var(--primary); color: #fff; }
+
+  /* ---------- โลโก้ + ชื่อเว็บ ---------- */
+  .logo-badge {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(220, 203, 248, .7), var(--shadow);
+  }
+  .logo-badge img { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; }
+  .logo-badge.lg { width: 118px; height: 118px; padding: 6px; }
+  .logo-badge.sm { width: 40px; height: 40px; padding: 2px; box-shadow: 0 0 0 2px rgba(220, 203, 248, .8); }
+  .wordmark { margin: 0; line-height: 1.15; letter-spacing: -.01em; }
+  .wm-a { font-family: var(--font); font-weight: 700; color: var(--ink); }
+  .wm-b { font-family: var(--script); font-weight: 700; color: var(--primary); white-space: nowrap; }
+  .wordmark.lg { font-size: clamp(32px, 9.4vw, 46px); }
+  .wordmark.lg .wm-b { font-size: 1.04em; }
+  .wordmark.sm { font-size: 19px; white-space: nowrap; }
+
+  /* ---------- เข้าใช้งาน ---------- */
+  .login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 18px 32px; }
+  .login-card {
+    width: min(100%, 420px);
+    padding: 34px 26px 26px;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, .86);
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .login-card .wordmark { margin-top: 18px; }
+  .event-chip { display: inline-block; margin: 12px 0 0; padding: 4px 14px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: 14.5px; }
+  .lede { margin: 12px auto 24px; max-width: 30ch; color: var(--muted); }
+  .login-form { display: grid; gap: 10px; text-align: left; }
+  .field-label { font-weight: 600; font-size: 15px; }
+  .input {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-align: center;
+    transition: border-color .15s;
+  }
+  .input:focus { outline: none; border-color: var(--primary); }
+  .input::placeholder { color: #B5ABCB; font-weight: 400; letter-spacing: 0; font-size: 15.5px; }
+  .form-error { min-height: 1.5em; margin: 2px 0 0; color: var(--warn); font-size: 15px; text-align: center; }
+  .setup-note { margin: 0; color: var(--warn); }
+  .text-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+  .text-link:hover { background: var(--primary-soft); color: var(--primary); }
+  .admin-foot { margin-top: 34px; text-align: center; }
+
+  /* ---------- โครงแอป ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 max(14px, env(safe-area-inset-left));
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-text { min-width: 0; }
+  .brand-event { display: block; margin-top: 1px; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font-size: 14.5px; font-weight: 500; cursor: pointer; }
+  .icon-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+  main { width: min(100%, 980px); margin: 0 auto; padding: 22px 16px calc(var(--tab-h) + 30px + env(safe-area-inset-bottom)); }
+  body.has-sel main { padding-bottom: calc(var(--tab-h) + 110px + env(safe-area-inset-bottom)); }
+  body.no-tabs { --tab-h: 0px; }
+
+  .view-head { margin-bottom: 20px; }
+  .view-head.center { text-align: center; }
+  .view-head h2 { margin: 0; font-size: clamp(24px, 6.5vw, 30px); font-weight: 700; line-height: 1.3; }
+  .view-head p { margin: 4px 0 0; color: var(--muted); }
+  .head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .note { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+  .back-link { display: inline-flex; align-items: center; gap: 4px; margin: -4px 0 8px -8px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; color: var(--primary); font-weight: 600; cursor: pointer; }
+
+  /* ---------- สแกนหน้า ---------- */
+  .finder-wrap { display: flex; justify-content: center; margin: 8px 0 16px; }
+  .finder {
+    position: relative;
+    width: min(52vw, 210px);
+    transition: width .3s ease;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(160deg, #F3ECFF, #E9DEFB);
+    box-shadow: 0 0 0 10px #fff, var(--shadow);
+  }
+  .finder video, .finder .still {
+    position: absolute;
+    inset: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
+    border-radius: 50%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .finder.live, .finder.has-still { width: min(72vw, 300px); }
+  .finder video { transform: scaleX(-1); }
+  .finder.live video, .finder.has-still .still { opacity: 1; }
+  .finder-ghost { position: absolute; inset: 22%; width: 56%; height: 56%; color: #B39AE6; stroke-width: 1; transition: opacity .3s; }
+  .finder.live .finder-ghost, .finder.has-still .finder-ghost { opacity: 0; }
+  .finder-ring { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: #EDE4FC; stroke-width: 3; }
+  .ring-fill { fill: none; stroke: url(#ringGrad); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .25s ease; }
+  .flash { position: absolute; inset: 0; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
+  .flash.on { animation: flash .5s ease-out; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  .hint { min-height: 3.2em; max-width: 340px; margin: 0 auto 14px; text-align: center; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .hint.warn { color: var(--warn); }
+  .meta { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px !important; padding: 3px 12px; border-radius: 999px; background: rgba(255, 255, 255, .8); font-size: 14px; }
+
+  .scan-actions { width: min(100%, 400px); margin: 0 auto; display: grid; gap: 12px; }
+  .card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
+  .consent { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; padding: 16px; cursor: pointer; border: 2px solid transparent; transition: border-color .15s; }
+  .consent:has(input:checked) { border-color: var(--primary-tint); }
+  .consent input { width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--primary); }
+  .consent strong { display: block; font-weight: 600; }
+  .consent small { display: block; margin-top: 4px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .alt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .alt-row.single { grid-template-columns: 1fr; }
+  .cam-note { margin: -2px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
+  a.btn { text-decoration: none; }
+  .alt-row .btn { font-size: 15px; padding: 10px 12px; }
+  .sr-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ---------- กริดรูป ---------- */
+  .grid { display: grid; gap: 12px; align-items: start; }
+  .grid-natural { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .grid-square { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .tile { position: relative; border-radius: 14px; overflow: hidden; background: #E9E1F8; box-shadow: 0 4px 14px rgba(92, 61, 160, .10); transition: box-shadow .15s; }
+  .tile.selected { box-shadow: 0 0 0 3px var(--primary), 0 6px 18px rgba(117, 70, 203, .28); }
+  .tile-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .tile-img { display: block; aspect-ratio: 4 / 3; background: linear-gradient(135deg, #EEE7FB, #E3D8F7); }
+  .tile-img img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+  .grid-natural .tile-img.loaded { aspect-ratio: auto; }
+  .grid-natural .tile-img.loaded img { height: auto; }
+  .grid-square .tile-img { aspect-ratio: 1; }
+  .tile.selected .tile-img img { transform: scale(.94); border-radius: 8px; }
+  .tile-img.err { background: repeating-linear-gradient(45deg, #EEE7FB 0 8px, #E6DDF7 8px 16px); }
+  .tile-check, .tile-dl {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .tile-check { top: 0; right: 0; }
+  .tile-dl { bottom: 0; right: 0; }
+  .tile-check span, .tile-dl span {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(30, 10, 60, .25);
+    transition: background-color .15s;
+  }
+  .tile-check span { background: rgba(255, 255, 255, .55); border: 2px solid #fff; color: transparent; }
+  .tile.selected .tile-check span { background: var(--primary); color: #fff; }
+  .tile-dl span { background: #fff; color: var(--primary); }
+  .tile-dl.busy span { animation: pulse 1s ease-in-out infinite; }
+  .tile-dl.ready span { background: var(--primary); color: #fff; }
+  .tile-check .i, .tile-dl .i { width: 16px; height: 16px; stroke-width: 2.6; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .tile-time { position: absolute; left: 6px; bottom: 7px; padding: 1px 8px; border-radius: 999px; background: rgba(46, 35, 71, .55); color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .grid-square .tile-time { display: none; }
+
+  .sub-block { margin-top: 34px; padding-top: 20px; border-top: 1.5px dashed var(--line); }
+  .sub-block h3 { margin: 0; font-size: 20px; }
+  .sub-block p { margin: 2px 0 14px; color: var(--muted); }
+  .empty { padding: 22px; margin-top: 8px; }
+  .empty ul { margin: 8px 0 18px; padding-left: 1.2em; color: var(--muted); }
+
+  /* ---------- รูปทั้งหมด (แบ่งตามชั่วโมง) ---------- */
+  .hourbar {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 5;
+    display: flex;
+    gap: 8px;
+    margin: 0 -16px 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: rgba(246, 242, 253, .92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .hourbar::-webkit-scrollbar { display: none; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-height: 38px;
+    padding: 4px 8px 4px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+    font-size: 14.5px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip b { min-width: 24px; padding: 0 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 600; text-align: center; }
+  .chip.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .chip.active b { background: rgba(255, 255, 255, .22); color: #fff; }
+  .hour { scroll-margin-top: calc(var(--header-h) + 66px); margin-top: 18px; }
+  .hour-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .hour-head h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; white-space: nowrap; }
+  .hour-head h3 .i { color: var(--primary); }
+  .hour-head small { display: block; color: var(--muted); font-size: 13.5px; font-weight: 400; }
+
+  .loader { display: flex; justify-content: center; padding: 50px 0; }
+  .spinner { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--primary-tint); border-top-color: var(--primary); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- แถบเลือกรูป + แท็บ ---------- */
+  .selbar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom));
+    z-index: 15;
+    width: min(calc(100% - 24px), 560px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 14px 40px rgba(70, 40, 140, .22);
+    transform: translateX(-50%);
+    animation: rise .2s ease-out;
+  }
+  @keyframes rise { from { transform: translate(-50%, 16px); opacity: 0; } }
+  .selbar .count { flex: 1; font-weight: 600; }
+  .selbar .count b { color: var(--primary); }
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 16;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+  }
+  .tab {
+    flex: 1;
+    max-width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab .i { width: 24px; height: 24px; }
+  .tab[aria-selected="true"] { background: var(--primary-soft); color: var(--primary); }
+
+  /* ---------- ดูรูปเต็ม ---------- */
+  .viewer { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: rgba(246, 242, 253, .97); backdrop-filter: blur(8px); }
+  .v-top { display: flex; justify-content: space-between; align-items: center; padding: max(10px, env(safe-area-inset-top)) 12px 4px 18px; }
+  .v-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .v-count span { margin-left: 10px; color: var(--muted); font-weight: 500; }
+  .round { width: 46px; height: 46px; justify-content: center; padding: 0; border-radius: 50%; background: #fff; box-shadow: var(--shadow); color: var(--ink); }
+  .v-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 8px 14px; touch-action: pan-y; }
+  .v-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border: 6px solid #fff; border-radius: 14px; box-shadow: 0 16px 44px rgba(70, 40, 140, .22); -webkit-touch-callout: default; }
+  .v-stage .spinner { position: absolute; }
+  .v-bar .btn { padding: 10px 12px; font-size: 15px; }
+  .v-bar { display: grid; grid-template-columns: 44px auto 1fr 44px; align-items: center; gap: 6px; width: min(100%, 560px); margin: 0 auto; padding: 10px 14px max(14px, env(safe-area-inset-bottom)); }
+  .nav { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--shadow); color: var(--ink); cursor: pointer; }
+  .nav:disabled { opacity: .35; cursor: default; }
+  .v-tip { margin: -6px 0 10px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--tab-h) + 20px + env(safe-area-inset-bottom));
+    z-index: 40;
+    max-width: calc(100% - 32px);
+    padding: 11px 20px;
+    border-radius: 14px;
+    background: #3B2D5C;
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 12px 30px rgba(40, 20, 80, .3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 12px);
+    transition: transform .25s ease, opacity .25s ease, visibility .25s;
+  }
+  .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  body.has-sel .toast { bottom: calc(var(--tab-h) + 96px + env(safe-area-inset-bottom)); }
+  body.noscroll .toast { bottom: calc(100px + env(safe-area-inset-bottom)); }
+
+  @media (min-width: 720px) {
+    .grid-square { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .grid-natural { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .grid-square .tile-time { display: block; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation-duration: .01ms !important; }
+    .spinner { animation: spin 2s linear infinite !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF0"/><stop offset="1" stop-color="#E58AC8"/></linearGradient>
+  </defs>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.6-2.2h5.8L16.5 7h2A1.5 1.5 0 0 1 20 8.5v9A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.8" r="3.4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-4.8-4.8-8.7 8.8"/></symbol>
+  <symbol id="i-images" viewBox="0 0 24 24"><rect x="7.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M3.5 7.5v10a3 3 0 0 0 3 3h10"/><path d="M20.5 12.5l-3.6-3.6-6 6"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M9.2 10v.6M14.8 10v.6"/><path d="M9.3 14.6c1.5 1.2 3.9 1.2 5.4 0"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9"/></symbol>
+  <symbol id="i-select" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.5 4.5h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3"/><path d="M10 8l-4 4 4 4"/><path d="M6.5 12h9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 11.5a7.5 7.5 0 1 0-2.2 5.3"/><path d="M19.8 4.8v6.4h-6.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-face" viewBox="0 0 24 24"><ellipse cx="12" cy="9.6" rx="4.6" ry="5.6" stroke-dasharray="1.6 1.8"/><path d="M3.8 22c.8-4.3 4.2-6.6 8.2-6.6s7.4 2.3 8.2 6.6" stroke-dasharray="1.6 1.8"/></symbol>
+</svg>
+
+<!-- เข้าใช้งาน -->
+<section class="login" id="login" hidden>
+  <div class="login-card">
+    <span class="logo-badge lg"><img class="js-logo" alt="โลโก้"></span>
+    <h1 class="wordmark lg js-wordmark"></h1>
+    <p class="event-chip js-event" hidden></p>
+    <p class="lede">ค้นหารูปของคุณด้วยใบหน้า หรือดูรูปทั้งหมดในงานแยกตามเวลา</p>
+    <form class="login-form" id="loginForm" autocomplete="off" novalidate>
+      <label class="field-label" for="code">รหัสเข้าใช้งาน</label>
+      <input class="input" id="code" type="text" autocapitalize="characters" spellcheck="false" placeholder="กรอกรหัสที่ได้รับจากงาน">
+      <button class="btn btn-primary btn-lg btn-block" id="loginBtn" type="submit">เข้าใช้งาน</button>
+      <p class="form-error" id="loginError" role="alert"></p>
+    </form>
+    <form class="login-form" id="adminForm" autocomplete="off" novalidate hidden>
+      <label class="field-label" for="adminPw">รหัสผ่านผู้ดูแลระบบ</label>
+      <input class="input" id="adminPw" type="password" placeholder="รหัสผ่าน ADMIN_PASSWORD">
+      <button class="btn btn-primary btn-lg btn-block" id="adminBtn" type="submit"><svg class="i"><use href="#i-lock"/></svg>เข้าสู่ระบบผู้ดูแล</button>
+      <p class="form-error" id="adminError" role="alert"></p>
+    </form>
+    <p class="setup-note" id="setupNote" hidden>ผู้จัดงานยังตั้งค่าระบบไม่เสร็จ กรุณาแจ้งเจ้าหน้าที่</p>
+    <button class="text-link" id="adminLink" type="button"><svg class="i"><use href="#i-lock"/></svg><span class="lbl">สำหรับผู้ดูแลระบบ</span></button>
+  </div>
+</section>
+
+<!-- แอป -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-badge sm"><img class="js-logo" alt=""></span>
+      <span class="brand-text">
+        <span class="wordmark sm js-wordmark"></span>
+        <span class="brand-event js-event-text" hidden></span>
+      </span>
+    </div>
+    <button class="icon-btn" id="logoutBtn" type="button"><svg class="i"><use href="#i-logout"/></svg>ออก</button>
+  </header>
+
+  <main>
+    <!-- ค้นหาด้วยใบหน้า -->
+    <section id="viewScan">
+      <div class="view-head center">
+        <h2>ค้นหารูปของคุณ</h2>
+        <p>สแกนใบหน้าครั้งเดียว ระบบจะหารูปที่มีคุณจากทั้งงาน</p>
+        <p class="meta" id="countLine"></p>
+      </div>
+      <div class="finder-wrap">
+        <div class="finder" id="finder">
+          <svg class="finder-ghost i" aria-hidden="true"><use href="#i-face"/></svg>
+          <video id="video" playsinline muted autoplay></video>
+          <img class="still" id="still" alt="">
+          <svg class="finder-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="ring-track" cx="50" cy="50" r="48"/>
+            <circle class="ring-fill" id="ringFill" cx="50" cy="50" r="48" pathLength="100"/>
+          </svg>
+          <div class="flash" id="flash"></div>
+        </div>
+      </div>
+      <p class="hint" id="hint" aria-live="polite"></p>
+      <div class="scan-actions" id="scanStart">
+        <label class="card consent">
+          <input type="checkbox" id="consent">
+          <span>
+            <strong>ยินยอมให้ใช้ใบหน้าค้นหารูปของฉัน</strong>
+            <small>ภาพจากกล้องประมวลผลบนมือถือเครื่องนี้เท่านั้น ไม่ถูกอัปโหลดหรือบันทึก ระบบส่งไปเทียบเพียงชุดตัวเลขของใบหน้า</small>
+          </span>
+        </label>
+        <button class="btn btn-primary btn-lg btn-block" id="startBtn" type="button" disabled><svg class="i"><use href="#i-scan"/></svg>เปิดกล้องสแกนหน้า</button>
+        <label class="btn btn-primary btn-lg btn-block js-pick" id="nativeBtn" for="selfieInput" tabindex="0" aria-disabled="true" hidden><svg class="i"><use href="#i-camera"/></svg>ถ่ายรูปหน้าเพื่อค้นหา</label>
+        <p class="cam-note" id="camNote" hidden>กล้องของมือถือจะเปิดขึ้นมา ถ่ายหน้าตรง 1 รูป แล้วกด "ใช้รูปนี้" ระบบจะค้นหาให้ทันที</p>
+        <div class="alt-row" id="altBox">
+          <label class="btn btn-soft js-pick" id="selfieAlt" for="selfieInput" tabindex="0" aria-disabled="true"><svg class="i"><use href="#i-camera"/></svg>ถ่ายเซลฟี่</label>
+          <label class="btn btn-soft js-pick" for="pickInput" tabindex="0" aria-disabled="true"><svg class="i"><use href="#i-image"/></svg>เลือกรูปในเครื่อง</label>
+        </div>
+        <a class="btn btn-soft btn-block" id="livePageLink" target="_top" hidden><svg class="i"><use href="#i-scan"/></svg>สแกนแบบกล้องสด (เปิดหน้าใหม่)</a>
+        <input class="sr-file" type="file" accept="image/*" capture="user" id="selfieInput" tabindex="-1">
+        <input class="sr-file" type="file" accept="image/*" id="pickInput" tabindex="-1">
+      </div>
+      <div style="text-align:center"><button class="btn btn-soft" id="cancelBtn" type="button" hidden>ยกเลิก</button></div>
+      <div class="admin-foot"><button class="text-link" id="adminLink2" type="button"><svg class="i"><use href="#i-lock"/></svg>สำหรับผู้ดูแลระบบ</button></div>
+    </section>
+
+    <!-- ผลการค้นหา -->
+    <section id="viewResults" hidden>
+      <div class="view-head">
+        <button class="back-link" id="rescanTop" type="button"><svg class="i"><use href="#i-left"/></svg>สแกนใหม่</button>
+        <h2 id="resTitle">กำลังค้นหารูปของคุณ</h2>
+        <p id="resSub"></p>
+        <div class="actions" id="resActions" hidden>
+          <button class="btn btn-primary" id="dlAllBtn" type="button"><svg class="i"><use href="#i-download"/></svg><span class="lbl">ดาวน์โหลดทั้งหมด</span></button>
+          <button class="btn btn-soft" id="selAllRes" type="button"><svg class="i"><use href="#i-select"/></svg><span class="lbl">เลือกทั้งหมด</span></button>
+        </div>
+        <p class="note" id="resNote" hidden><svg class="i"><use href="#i-check"/></svg>แตะวงกลมมุมรูปเพื่อเลือกหลายรูป หรือแตะไอคอนลูกศรเพื่อโหลดทีละรูป</p>
+      </div>
+      <div class="loader" id="resLoader"><span class="spinner"></span></div>
+      <div class="grid grid-natural" id="gridSure"></div>
+      <section class="sub-block" id="maybeBlock" hidden>
+        <h3>อาจเป็นคุณ</h3>
+        <p>ระบบไม่แน่ใจ ลองดูว่ามีรูปของคุณอยู่ไหม</p>
+        <div class="grid grid-natural" id="gridMaybe"></div>
+      </section>
+      <div class="card empty" id="emptyBlock" hidden>
+        <strong>ลองอีกครั้งได้ โดย</strong>
+        <ul>
+          <li>รอสักครู่ รูปล่าสุดอาจกำลังอัปโหลด</li>
+          <li>ถอดแว่นกันแดด หมวก หรือหน้ากาก</li>
+          <li>สแกนในที่มีแสงพอ และหันหน้าตรง</li>
+        </ul>
+        <button class="btn btn-primary" id="emptyRescan" type="button"><svg class="i"><use href="#i-scan"/></svg>สแกนใหม่</button>
+      </div>
+    </section>
+
+    <!-- รูปทั้งหมด -->
+    <section id="viewGallery" hidden>
+      <div class="view-head head-row">
+        <div>
+          <h2>รูปทั้งหมด</h2>
+          <p id="galSub">กำลังโหลดรายการรูป</p>
+        </div>
+        <button class="btn btn-soft btn-sm" id="galRefresh" type="button"><svg class="i"><use href="#i-refresh"/></svg>อัปเดต</button>
+      </div>
+      <nav class="hourbar" id="hourbar" aria-label="เลือกช่วงเวลา"></nav>
+      <div id="galBody"></div>
+      <div class="loader" id="galLoader" hidden><span class="spinner"></span></div>
+      <div class="card empty" id="galEmpty" hidden>ยังไม่มีรูปในงาน ลองกด "อัปเดต" อีกครั้งในอีกสักครู่</div>
+    </section>
+  </main>
+
+  <div class="selbar" id="selbar" hidden>
+    <span class="count">เลือก <b id="selCount">0</b> รูป</span>
+    <button class="btn btn-ghost btn-sm" id="selClear" type="button">ยกเลิก</button>
+    <button class="btn btn-primary" id="selDownload" type="button"><svg class="i"><use href="#i-download"/></svg><span class="lbl">ดาวน์โหลด</span></button>
+  </div>
+
+  <nav class="tabbar" id="tabbar" role="tablist">
+    <button class="tab" id="tabFace" role="tab" type="button" aria-selected="true"><svg class="i"><use href="#i-scan"/></svg>ค้นหาด้วยใบหน้า</button>
+    <button class="tab" id="tabAll" role="tab" type="button" aria-selected="false"><svg class="i"><use href="#i-images"/></svg>รูปทั้งหมด</button>
+  </nav>
+</div>
+
+<!-- ดูรูปเต็ม -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="ดูรูป" hidden>
+  <div class="v-top">
+    <span class="v-count" id="vCount"></span>
+    <button class="icon-btn round" id="vClose" type="button" aria-label="ปิด"><svg class="i"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="v-stage" id="vStage">
+    <img id="vImg" alt="รูปจากงาน">
+    <span class="spinner" id="vSpin"></span>
+  </div>
+  <div class="v-bar">
+    <button class="nav" id="vPrev" type="button" aria-label="รูปก่อนหน้า"><svg class="i"><use href="#i-left"/></svg></button>
+    <button class="btn btn-soft" id="vSelect" type="button"><svg class="i"><use href="#i-check"/></svg><span class="lbl">เลือก</span></button>
+    <button class="btn btn-primary" id="vDownload" type="button"><svg class="i"><use href="#i-download"/></svg><span class="lbl">ดาวน์โหลด</span></button>
+    <button class="nav" id="vNext" type="button" aria-label="รูปถัดไป"><svg class="i"><use href="#i-right"/></svg></button>
+  </div>
+  <p class="v-tip" id="vTip" hidden>หรือแตะค้างที่รูป แล้วเลือกบันทึกรูปภาพ</p>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // ================= ตั้งค่า (แก้บรรทัดเดียว) =================
+  // วางลิงก์เว็บแอป Google Apps Script ที่ได้ตอน Deploy (ลงท้ายด้วย /exec)
+  // เช่น 'https://script.google.com/macros/s/AKfycb.../exec'
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwBHjr1DVGEHNUmOsKs91_Jv2Ypll3MeCLYideJZ97211aJrG3N8Jy4GzLGYffqlI1J/exec';
+  // ===========================================================
+  var BOOT = null;
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var FACEAPI_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js';
+  var MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+  var JSZIP_URL = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  var SAMPLES_NEEDED = 5;
+  var MAX_BATCH = 60;
+  var THUMB_SIZE = 400;
+  var PREVIEW_SIZE = 1600;
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var STANDALONE = !BOOT; // หน้า photo-search.html ที่ฝากเว็บไว้ภายนอก
+  var HAS_GAS = !!(window.google && google.script && google.script.run);
+  function codeKey() { return 'pbcode:' + (STANDALONE ? location.pathname : (BOOT && BOOT.appUrl) || ''); }
+  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    code: '', info: null, tab: 'face',
+    sure: [], maybe: [], byId: {},
+    gallery: { items: [], groups: [], loaded: false, loading: false },
+    thumbs: {}, previews: {}, files: {}, pendingFiles: {}, dead: false,
+    sel: new Map(), busy: false,
+    stream: null, scanning: false,
+    view: { list: [], i: 0 },
+  };
+
+  // ============================================================ helpers
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (!HAS_GAS) {
+      // หน้าเว็บที่ฝากไว้ภายนอก: เรียกเซิร์ฟเวอร์ Apps Script ผ่าน doPost
+      return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+        .then(function (r) { return r.text(); }, function () { throw new Error('การเชื่อมต่อขัดข้อง ตรวจอินเทอร์เน็ตแล้วลองใหม่'); })
+        .then(function (t) {
+          var j;
+          try { j = JSON.parse(t); } catch (e) { throw new Error('เชื่อมต่อระบบไม่ได้ ตรวจว่า Deploy แบบ Who has access: Anyone และลิงก์ถูกต้อง'); }
+          if (!j.ok) throw new Error(cleanMsg(j.error));
+          return j.result;
+        });
+    }
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (err) { reject(new Error(cleanMsg(err && err.message ? err.message : String(err)))); });
+      r[fn].apply(r, args);
+    });
+  }
+  function cleanMsg(m) {
+    m = String(m || '').replace(/^(Error|Exception|ScriptError):\s*/i, '');
+    if (/NetworkError|network|Failed to fetch/i.test(m)) return 'การเชื่อมต่อขัดข้อง ตรวจอินเทอร์เน็ตแล้วลองใหม่';
+    return m || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง';
+  }
+  var scriptCache = {};
+  function loadScript(src) {
+    if (!scriptCache[src]) {
+      scriptCache[src] = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = function () { delete scriptCache[src]; reject(new Error('โหลดไฟล์ระบบไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่')); };
+        document.head.appendChild(s);
+      });
+    }
+    return scriptCache[src];
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function icon(name) { return '<svg class="i"><use href="#i-' + name + '"/></svg>'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 3400);
+  }
+  function hint(msg, warn) { var h = $('hint'); h.textContent = msg; h.classList.toggle('warn', !!warn); }
+  function store(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function hhmm(tl) { return tl && tl.length >= 16 ? tl.slice(11, 16) : ''; }
+  function setLabel(btn, text) { var l = btn.querySelector('.lbl'); (l || btn).textContent = text; }
+  function getLabel(btn) { var l = btn.querySelector('.lbl'); return (l || btn).textContent; }
+  function euclid(a, b) { var s = 0; for (var i = 0; i < a.length; i++) { var x = a[i] - b[i]; s += x * x; } return Math.sqrt(s); }
+  function average(list) {
+    var out = new Array(128).fill(0);
+    list.forEach(function (d) { for (var i = 0; i < 128; i++) out[i] += d[i] / list.length; });
+    return out;
+  }
+  function dataUrlToBlob(u) {
+    var comma = u.indexOf(',');
+    var mime = u.slice(5, comma).split(';')[0] || 'application/octet-stream';
+    var bin = atob(u.slice(comma + 1));
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  function renderBrand() {
+    var B = BOOT || {};
+    var name = String(B.appName || 'PKTH photo search').trim();
+    var cut = name.indexOf(' ');
+    var a = cut > 0 ? name.slice(0, cut) : name, b = cut > 0 ? name.slice(cut + 1) : '';
+    document.querySelectorAll('.js-wordmark').forEach(function (el) {
+      el.innerHTML = '<span class="wm-a">' + esc(a) + '</span>' + (b ? ' <span class="wm-b">' + esc(b) + '</span>' : '');
+    });
+    document.querySelectorAll('.js-logo').forEach(function (img) { if (B.logo) img.src = B.logo; img.parentNode.hidden = !B.logo; });
+    if (B.eventName) {
+      document.querySelectorAll('.js-event').forEach(function (el) { el.textContent = B.eventName; el.hidden = false; });
+      document.querySelectorAll('.js-event-text').forEach(function (el) { el.textContent = B.eventName; el.hidden = false; });
+    }
+  }
+
+  // ============================================================ โมเดลจดจำใบหน้า
+  var modelsPromise = null;
+  function loadModels() {
+    if (!modelsPromise) {
+      modelsPromise = (async function () {
+        await loadScript(FACEAPI_URL);
+        try { if (!(await faceapi.tf.setBackend('webgl'))) await faceapi.tf.setBackend('cpu'); } catch (e) { await faceapi.tf.setBackend('cpu'); }
+        await faceapi.tf.ready();
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL),
+        ]);
+        var warm = document.createElement('canvas');
+        warm.width = warm.height = 160;
+        await faceapi.detectSingleFace(warm, new faceapi.TinyFaceDetectorOptions({ inputSize: 160 }));
+      })();
+      modelsPromise.catch(function () { modelsPromise = null; });
+    }
+    return modelsPromise;
+  }
+
+  // ============================================================ เข้าใช้งาน
+  async function login(code, silent) {
+    var btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'กำลังตรวจรหัส';
+    $('loginError').textContent = '';
+    try {
+      S.info = await call('apiLogin', code);
+      S.code = code;
+      if (BOOT.needCode) store(codeKey(), code);
+      enterApp();
+    } catch (e) {
+      store(codeKey(), null);
+      $('login').hidden = false;
+      $('app').hidden = true;
+      if (!silent) $('loginError').textContent = e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'เข้าใช้งาน';
+    }
+  }
+
+  function enterApp() {
+    $('login').hidden = true;
+    $('app').hidden = false;
+    var galleryOn = BOOT.gallery && (!S.info || S.info.gallery !== false);
+    $('tabbar').hidden = !galleryOn;
+    document.body.classList.toggle('no-tabs', !galleryOn);
+    $('logoutBtn').hidden = !BOOT.needCode;
+    updateCountLine();
+    setTab('face');
+    showFace('scan');
+  }
+
+  function updateCountLine() {
+    var n = S.info ? (S.info.photos || 0) : -1;
+    $('countLine').innerHTML = icon('images') + (n < 0 ? 'กำลังโหลดข้อมูลงาน' : n ? 'พร้อมค้นหาแล้ว ' + n.toLocaleString('th-TH') + ' รูป' : 'ยังไม่มีรูปที่พร้อมค้นหา ลองใหม่อีกสักครู่');
+  }
+
+  // เปิดแอปทันทีด้วยรหัสที่จำไว้ แล้วตรวจรหัสเบื้องหลัง (ไม่ต้องรอเซิร์ฟเวอร์)
+  function quickLogin(code) {
+    S.code = code;
+    S.info = null;
+    enterApp();
+    call('apiLogin', code).then(function (info) {
+      S.info = info;
+      if (BOOT.needCode) store(codeKey(), code);
+      updateCountLine();
+    }, function (e) {
+      logout();
+      $('loginError').textContent = e.message;
+    });
+  }
+
+  function logout() {
+    stopCamera();
+    clearSelection();
+    resetResults();
+    Object.keys(S.thumbs).forEach(function (id) { URL.revokeObjectURL(S.thumbs[id]); });
+    Object.keys(S.previews).forEach(function (id) { if (S.previews[id].indexOf('blob:') === 0) URL.revokeObjectURL(S.previews[id]); });
+    S.thumbs = {};
+    S.previews = {};
+    S.gallery = { items: [], groups: [], loaded: false, loading: false };
+    $('galBody').innerHTML = '';
+    $('hourbar').innerHTML = '';
+    store(codeKey(), null);
+    S.code = '';
+    $('code').value = '';
+    $('consent').checked = false;
+    $('app').hidden = true;
+    $('login').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  // ============================================================ แท็บ
+  function setTab(t) {
+    if (S.tab !== t) clearSelection();
+    S.tab = t;
+    $('tabFace').setAttribute('aria-selected', String(t === 'face'));
+    $('tabAll').setAttribute('aria-selected', String(t === 'all'));
+    var face = t === 'face';
+    $('viewGallery').hidden = face;
+    if (face) {
+      showFace(S.faceView || 'scan');
+    } else {
+      stopCamera();
+      if (S.faceView === 'scan') resetScanUI();
+      $('viewScan').hidden = true;
+      $('viewResults').hidden = true;
+      if (!S.gallery.loaded) loadGallery();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function showFace(v) {
+    S.faceView = v;
+    $('viewScan').hidden = v !== 'scan';
+    $('viewResults').hidden = v !== 'results';
+    if (v === 'scan') resetScanUI();
+  }
+
+  // ============================================================ สแกนหน้า
+  function resetScanUI() {
+    $('scanStart').hidden = false;
+    $('cancelBtn').hidden = true;
+    $('finder').classList.remove('live', 'has-still');
+    setRing(0);
+    hint(applyCameraMode() ? 'แตะปุ่มด้านล่างเพื่อถ่ายรูปหน้าของคุณ' : 'ให้หน้าอยู่ในวงกลม แล้วมองกล้อง');
+    syncConsent();
+  }
+  function syncConsent() {
+    var ok = $('consent').checked;
+    if (ok) loadModels().catch(function () {}); // เริ่มโหลดระบบจดจำใบหน้าตอนติ๊กยินยอม
+    $('startBtn').disabled = !ok;
+    document.querySelectorAll('.js-pick').forEach(function (l) { l.setAttribute('aria-disabled', String(!ok)); });
+  }
+
+  // กล้องสดในหน้าเว็บใช้ไม่ได้เมื่อเปิดผ่านกรอบของ Google Apps Script ในบางเครื่อง
+  // กรณีนั้นปุ่มหลักจะเปิดกล้องของมือถือโดยตรงแทน (แตะครั้งเดียว ถ่ายแล้วค้นหาอัตโนมัติ)
+  function cameraBlocked() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return true;
+    try { if (sessionStorage.getItem('pbNoLiveCam') === '1') return true; } catch (e) {}
+    var fp = document.permissionsPolicy || document.featurePolicy;
+    try { if (fp && fp.allowsFeature && !fp.allowsFeature('camera')) return true; } catch (e) {}
+    return false;
+  }
+  function applyCameraMode() {
+    var blocked = cameraBlocked();
+    $('startBtn').hidden = blocked;
+    $('nativeBtn').hidden = !blocked;
+    $('camNote').hidden = !blocked;
+    $('selfieAlt').hidden = blocked;
+    $('altBox').classList.toggle('single', blocked);
+    var live = blocked && !STANDALONE && BOOT.livePageUrl;
+    $('livePageLink').hidden = !live;
+    if (live) $('livePageLink').href = BOOT.livePageUrl + (S.code ? '?code=' + encodeURIComponent(S.code) : '');
+    return blocked;
+  }
+  function setRing(p) { $('ringFill').style.strokeDashoffset = String(100 - Math.max(0, Math.min(1, p)) * 100); }
+  function flash() { var f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
+
+  async function startCamera() {
+    if (!$('consent').checked) return;
+    $('startBtn').disabled = true;
+    hint('กำลังเปิดกล้อง');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return cameraUnavailable();
+    try {
+      S.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } } });
+    } catch (e) {
+      return cameraUnavailable(e);
+    }
+    var video = $('video');
+    video.srcObject = S.stream;
+    try { await video.play(); } catch (e) {}
+    $('finder').classList.add('live');
+    $('finder').classList.remove('has-still');
+    $('scanStart').hidden = true;
+    $('cancelBtn').hidden = false;
+    hint('กำลังเตรียมระบบจดจำใบหน้า');
+    try {
+      await loadModels();
+    } catch (e) {
+      stopCamera();
+      resetScanUI();
+      hint(e.message, true);
+      return;
+    }
+    if (!S.stream) return;
+    scanLoop();
+  }
+
+  function cameraUnavailable(e) {
+    try { sessionStorage.setItem('pbNoLiveCam', '1'); } catch (x) {}
+    stopCamera();
+    resetScanUI();
+    var denied = e && e.name === 'NotAllowedError' && STANDALONE;
+    hint(denied ? 'ไม่ได้รับอนุญาตให้ใช้กล้อง แตะ "ถ่ายรูปหน้าเพื่อค้นหา" ด้านล่างแทนได้เลย'
+                : 'เปิดกล้องในหน้านี้ไม่ได้ แตะ "ถ่ายรูปหน้าเพื่อค้นหา" ด้านล่าง กล้องของมือถือจะเปิดขึ้นมาทันที', true);
+  }
+
+  function stopCamera() {
+    S.scanning = false;
+    if (S.stream) S.stream.getTracks().forEach(function (t) { t.stop(); });
+    S.stream = null;
+    if (!$('video')) return;
+    $('video').srcObject = null;
+    $('finder').classList.remove('live');
+  }
+
+  async function scanLoop() {
+    var video = $('video');
+    var opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 });
+    var samples = [];
+    var misses = 0;
+    S.scanning = true;
+    setRing(0);
+    hint('มองตรงมาที่กล้อง');
+    while (S.scanning) {
+      var t0 = performance.now();
+      var r = null;
+      if (video.readyState >= 2 && video.videoWidth) {
+        try { r = await faceapi.detectSingleFace(video, opts).withFaceLandmarks().withFaceDescriptor(); } catch (e) { r = null; }
+      }
+      if (!S.scanning) return;
+      if (!r) {
+        if (++misses > 4) hint('ยังไม่เห็นใบหน้า หันหน้าตรงเข้ากล้อง');
+      } else {
+        misses = 0;
+        if (r.detection.box.width < video.videoWidth * 0.2) hint('ขยับเข้ามาใกล้กล้องอีกนิด');
+        else if (r.detection.score < 0.65) hint('หันหน้าตรง และอยู่ในที่มีแสงพอ');
+        else {
+          var d = Array.from(r.descriptor);
+          if (samples.length && euclid(d, samples[0]) > 0.45) samples = [];
+          samples.push(d);
+          hint('ดีมาก นิ่งไว้แป๊บเดียว');
+        }
+      }
+      setRing(samples.length / SAMPLES_NEEDED);
+      if (samples.length >= SAMPLES_NEEDED) break;
+      var wait = 140 - (performance.now() - t0);
+      if (wait > 0) await sleep(wait);
+    }
+    if (samples.length < SAMPLES_NEEDED) return;
+    freezeFrame(video);
+    flash();
+    stopCamera();
+    hint('ได้แล้ว กำลังค้นหารูป');
+    await sleep(350);
+    search(average(samples));
+  }
+
+  function freezeFrame(video) {
+    try {
+      var c = document.createElement('canvas');
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      var ctx = c.getContext('2d');
+      ctx.translate(c.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0);
+      $('still').src = c.toDataURL('image/jpeg', 0.7);
+      $('finder').classList.add('has-still');
+    } catch (e) {}
+  }
+
+  function fileToCanvas(file, max) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * sc);
+        c.height = Math.round(img.naturalHeight * sc);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('เปิดรูปนี้ไม่ได้ ลองใช้รูปแบบ JPG หรือ PNG')); };
+      img.src = url;
+    });
+  }
+
+  async function fromFile(input) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!$('consent').checked) { hint('ติ๊กยินยอมก่อน แล้วลองอีกครั้ง', true); return; }
+    stopCamera();
+    $('scanStart').hidden = true;
+    hint('กำลังหาใบหน้าในรูป');
+    try {
+      var canvas = await fileToCanvas(file, 1280);
+      $('still').src = canvas.toDataURL('image/jpeg', 0.7);
+      $('finder').classList.add('has-still');
+      await loadModels();
+      var r = await faceapi.detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 512, scoreThreshold: 0.4 }))
+        .withFaceLandmarks().withFaceDescriptor();
+      if (!r) {
+        resetScanUI();
+        hint('ไม่พบใบหน้าในรูปนี้ ลองถ่ายใหม่ให้เห็นหน้าชัดๆ', true);
+        return;
+      }
+      setRing(1);
+      flash();
+      search(Array.from(r.descriptor));
+    } catch (e) {
+      resetScanUI();
+      hint(e.message, true);
+    }
+  }
+
+  // ============================================================ ผลการค้นหา
+  async function search(desc) {
+    clearSelection();
+    resetResults();
+    showFace('results');
+    window.scrollTo(0, 0);
+    $('resTitle').textContent = 'กำลังค้นหารูปของคุณ';
+    $('resLoader').hidden = false;
+    try {
+      var res = await call('apiSearch', S.code, desc.map(function (v) { return Math.round(v * 1e5) / 1e5; }));
+      res.matches.forEach(function (m) { S.byId[m.id] = m; });
+      S.sure = res.matches.filter(function (m) { return m.sure; });
+      S.maybe = res.matches.filter(function (m) { return !m.sure; });
+      renderResults();
+    } catch (e) {
+      $('resLoader').hidden = true;
+      $('resTitle').textContent = 'ค้นหาไม่สำเร็จ';
+      $('resSub').textContent = e.message;
+      $('emptyBlock').hidden = false;
+    }
+  }
+
+  function downloadList() { return S.sure.length ? S.sure : S.maybe; }
+
+  function renderResults() {
+    $('resLoader').hidden = true;
+    var nSure = S.sure.length, nMaybe = S.maybe.length;
+    if (nSure) {
+      $('resTitle').textContent = 'เจอ ' + nSure + ' รูปของคุณ';
+      $('resSub').textContent = 'แตะที่รูปเพื่อดูภาพใหญ่';
+    } else if (nMaybe) {
+      $('resTitle').textContent = 'ยังไม่แน่ใจว่าเป็นคุณ';
+      $('resSub').textContent = 'ดูรูปด้านล่าง ถ้าไม่ใช่ ลองสแกนใหม่ในที่มีแสงพอ';
+    } else {
+      $('resTitle').textContent = 'ยังไม่เจอรูปของคุณ';
+      $('emptyBlock').hidden = false;
+    }
+    var dl = downloadList();
+    $('resActions').hidden = !dl.length;
+    $('resNote').hidden = !dl.length;
+    setLabel($('dlAllBtn'), dl.length > 1 ? 'ดาวน์โหลดทั้งหมด (' + dl.length + ')' : 'ดาวน์โหลดรูปนี้');
+    $('selAllRes').hidden = dl.length < 2;
+    fillGrid($('gridSure'), S.sure, false);
+    $('maybeBlock').hidden = !nMaybe;
+    fillGrid($('gridMaybe'), S.maybe, false);
+    syncSelUI();
+  }
+
+  function resetResults() {
+    Object.keys(S.files).forEach(function (id) { URL.revokeObjectURL(S.files[id].url); });
+    S.sure = []; S.maybe = []; S.files = {}; S.pendingFiles = {};
+    $('gridSure').innerHTML = '';
+    $('gridMaybe').innerHTML = '';
+    $('maybeBlock').hidden = true;
+    $('emptyBlock').hidden = true;
+    $('resActions').hidden = true;
+    $('resNote').hidden = true;
+    $('resSub').textContent = '';
+    var d = $('dlAllBtn');
+    d._ready = null;
+    d.classList.remove('ready');
+  }
+
+  // ============================================================ รูปทั้งหมด
+  async function loadGallery() {
+    if (S.gallery.loading) return;
+    S.gallery.loading = true;
+    $('galRefresh').disabled = true;
+    if (!S.gallery.loaded) $('galLoader').hidden = false;
+    try {
+      var g = await call('apiGallery', S.code);
+      g.items.forEach(function (m) {
+        var ex = S.byId[m.id];
+        if (ex) { ex.tl = m.tl; ex.n = m.n; } else S.byId[m.id] = m;
+      });
+      S.gallery.items = g.items.map(function (m) { return S.byId[m.id]; });
+      S.gallery.updated = g.updated;
+      S.gallery.loaded = true;
+      renderGallery();
+    } catch (e) {
+      $('galSub').textContent = e.message;
+    } finally {
+      S.gallery.loading = false;
+      $('galRefresh').disabled = false;
+      $('galLoader').hidden = true;
+    }
+  }
+
+  function thaiDate(key) {
+    var d = new Date(+key.slice(0, 4), +key.slice(5, 7) - 1, +key.slice(8, 10));
+    return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+  }
+
+  function renderGallery() {
+    var items = S.gallery.items;
+    $('galSub').textContent = items.length
+      ? items.length.toLocaleString('th-TH') + ' รูป อัปเดตเมื่อ ' + S.gallery.updated + ' น.'
+      : 'อัปเดตเมื่อ ' + S.gallery.updated + ' น.';
+    $('galEmpty').hidden = !!items.length;
+
+    var groups = [], map = {};
+    items.forEach(function (m) {
+      var key = m.tl ? m.tl.slice(0, 13) : 'none';
+      if (!map[key]) { map[key] = { key: key, items: [] }; groups.push(map[key]); }
+      map[key].items.push(m);
+    });
+    var days = {};
+    groups.forEach(function (g) { if (g.key !== 'none') days[g.key.slice(0, 10)] = 1; });
+    var multiDay = Object.keys(days).length > 1;
+    S.gallery.groups = groups;
+
+    if (hourObserver) hourObserver.disconnect();
+    var bar = $('hourbar'), body = $('galBody');
+    bar.innerHTML = '';
+    body.innerHTML = '';
+    groups.forEach(function (g, gi) {
+      var hh = g.key === 'none' ? '' : g.key.slice(11, 13);
+      var day = g.key === 'none' ? '' : thaiDate(g.key);
+      var chipText = g.key === 'none' ? 'ไม่ทราบเวลา' : (multiDay ? day + ' ' : '') + hh + ':00';
+      var title = g.key === 'none' ? 'ไม่ทราบเวลา' : hh + ':00 – ' + hh + ':59 น.';
+
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip' + (gi === 0 ? ' active' : '');
+      chip.dataset.key = g.key;
+      chip.innerHTML = esc(chipText) + '<b>' + g.items.length + '</b>';
+      chip.addEventListener('click', function () { goHour(g.key); });
+      bar.appendChild(chip);
+
+      var sec = document.createElement('section');
+      sec.className = 'hour';
+      sec.id = 'hour-' + g.key.replace(/\W/g, '-');
+      sec.dataset.key = g.key;
+      sec.innerHTML =
+        '<div class="hour-head"><h3>' + icon('clock') + '<span>' + esc(title) +
+        '<small>' + (multiDay && day ? esc(day) + ' ' : '') + g.items.length + ' รูป</small></span></h3>' +
+        '<button class="btn btn-soft btn-sm" type="button" data-hour="' + esc(g.key) + '">' + icon('select') + '<span class="lbl">เลือกทั้งชั่วโมง</span></button></div>';
+      var grid = document.createElement('div');
+      grid.className = 'grid grid-square';
+      sec.appendChild(grid);
+      body.appendChild(sec);
+      fillGrid(grid, g.items, true);
+      sec.querySelector('[data-hour]').addEventListener('click', function () { toggleGroup(g.items); });
+      if (hourObserver) hourObserver.observe(sec);
+    });
+    syncSelUI();
+  }
+
+  function goHour(key) {
+    var sec = document.querySelector('.hour[data-key="' + key + '"]');
+    if (sec) sec.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+    setActiveChip(key);
+  }
+  function setActiveChip(key) {
+    var bar = $('hourbar');
+    bar.querySelectorAll('.chip').forEach(function (c) {
+      var on = c.dataset.key === key;
+      c.classList.toggle('active', on);
+      if (on) bar.scrollTo({ left: Math.max(0, c.offsetLeft - bar.clientWidth / 2 + c.offsetWidth / 2), behavior: REDUCED ? 'auto' : 'smooth' });
+    });
+  }
+  var hourObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) setActiveChip(en.target.dataset.key); });
+  }, { rootMargin: '-140px 0px -65% 0px' }) : null;
+
+  // ============================================================ กริดรูป
+  var thumbObserver = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      thumbObserver.unobserve(en.target);
+      var m = S.byId[en.target.dataset.id];
+      if (m) requestThumb(m);
+    });
+  }, { rootMargin: '300px 0px' }) : null;
+
+  // โหมดเร็ว (โฟลเดอร์แชร์แบบทุกคนที่มีลิงก์): โหลดภาพย่อตรงจาก Google Drive
+  function directUrl(id, size) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + size; }
+
+  function fillGrid(grid, list, square) {
+    grid.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    list.forEach(function (m, i) {
+      var tile = document.createElement('div');
+      tile.className = 'tile' + (S.sel.has(m.id) ? ' selected' : '');
+      tile.dataset.id = m.id;
+      var t = hhmm(m.tl);
+      tile.innerHTML =
+        '<button class="tile-open" type="button" aria-label="ดูรูป' + (t ? ' เวลา ' + t : '') + '"><span class="tile-img"></span></button>' +
+        '<button class="tile-check" type="button" aria-pressed="' + S.sel.has(m.id) + '" aria-label="เลือกรูปนี้"><span>' + icon('check') + '</span></button>' +
+        '<button class="tile-dl" type="button" aria-label="ดาวน์โหลดรูปนี้"><span>' + icon('download') + '</span></button>' +
+        (t ? '<span class="tile-time">' + t + '</span>' : '');
+      tile.querySelector('.tile-open').addEventListener('click', function () { openViewer(list, i); });
+      tile.querySelector('.tile-check').addEventListener('click', function () { toggleSel(m); });
+      tile.querySelector('.tile-dl').addEventListener('click', function () { downloadOne(m, this); });
+      frag.appendChild(tile);
+      if (S.thumbs[m.id]) paintTile(tile, m.id);
+      else if (BOOT.publicThumbs && !m._direct) paintDirect(tile, m);
+      else if (thumbObserver) thumbObserver.observe(tile);
+      else requestThumb(m);
+    });
+    grid.appendChild(frag);
+  }
+
+  function paintDirect(tile, m) {
+    var box = tile.querySelector('.tile-img');
+    var img = new Image();
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.onload = function () { box.classList.add('loaded'); };
+    img.onerror = function () { // โฟลเดอร์ไม่ได้แชร์สาธารณะ -> โหลดผ่านเซิร์ฟเวอร์แทน
+      m._direct = true;
+      img.remove();
+      requestThumb(m);
+    };
+    img.src = directUrl(m.id, THUMB_SIZE);
+    box.appendChild(img);
+  }
+
+  var thumbQueue = [];
+  var thumbActive = 0;
+  function requestThumb(m) {
+    if (S.thumbs[m.id] || m._q) return;
+    m._q = true;
+    thumbQueue.push(m);
+    pumpThumbs();
+  }
+  function pumpThumbs() {
+    if (S.dead) return;
+    while (thumbActive < 3 && thumbQueue.length) {
+      var batch = thumbQueue.splice(0, 6);
+      thumbActive++;
+      (function (batch) {
+        call('apiThumbs', S.code, batch.map(function (m) { return { id: m.id, s: m.s }; }), THUMB_SIZE)
+          .then(function (map) {
+            batch.forEach(function (m) {
+              if (map && map[m.id]) { S.thumbs[m.id] = URL.createObjectURL(dataUrlToBlob(map[m.id])); paintThumb(m.id); }
+              else { m._q = false; markThumbError(m.id); }
+            });
+          }, function () { batch.forEach(function (m) { m._q = false; markThumbError(m.id); }); })
+          .then(function () { thumbActive--; pumpThumbs(); });
+      })(batch);
+    }
+  }
+  function tilesFor(id) { return document.querySelectorAll('.tile[data-id="' + id + '"]'); }
+  function paintTile(tile, id) {
+    var box = tile.querySelector('.tile-img');
+    box.classList.remove('err');
+    if (box.firstChild) return;
+    var img = new Image();
+    img.alt = '';
+    img.decoding = 'async';
+    img.onload = function () { box.classList.add('loaded'); };
+    img.src = S.thumbs[id];
+    box.appendChild(img);
+  }
+  function paintThumb(id) {
+    if (S.dead) return;
+    tilesFor(id).forEach(function (t) { paintTile(t, id); });
+    var cur = S.view.list[S.view.i];
+    if (!$('viewer').hidden && cur && cur.id === id && !S.previews[id] && !S.files[id]) { $('vImg').src = S.thumbs[id]; $('vSpin').hidden = true; }
+  }
+  function markThumbError(id) { if (S.dead) return; tilesFor(id).forEach(function (t) { var b = t.querySelector('.tile-img'); if (!b.firstChild) b.classList.add('err'); }); }
+
+  // ============================================================ เลือกหลายรูป
+  function toggleSel(m, force) {
+    var on = force === undefined ? !S.sel.has(m.id) : force;
+    if (on) S.sel.set(m.id, m); else S.sel.delete(m.id);
+    tilesFor(m.id).forEach(function (t) {
+      t.classList.toggle('selected', on);
+      t.querySelector('.tile-check').setAttribute('aria-pressed', String(on));
+    });
+    syncSelUI();
+  }
+  function toggleGroup(list) {
+    var all = list.length && list.every(function (m) { return S.sel.has(m.id); });
+    list.forEach(function (m) { toggleSel(m, !all); });
+  }
+  function clearSelection() {
+    S.sel.forEach(function (m) { toggleSel(m, false); });
+    S.sel.clear();
+    syncSelUI();
+  }
+  function syncSelUI() {
+    var n = S.sel.size;
+    $('selbar').hidden = n === 0;
+    $('selCount').textContent = n;
+    document.body.classList.toggle('has-sel', n > 0);
+    var dlBtn = $('selDownload');
+    if (dlBtn._ready && dlBtn._readyCount !== n) { dlBtn._ready = null; dlBtn.classList.remove('ready'); }
+    if (!S.busy && !dlBtn._ready) setLabel(dlBtn, 'ดาวน์โหลด');
+    document.querySelectorAll('[data-hour]').forEach(function (b) {
+      var g = S.gallery.groups.filter(function (x) { return x.key === b.dataset.hour; })[0];
+      var all = g && g.items.every(function (m) { return S.sel.has(m.id); });
+      b.classList.toggle('on', !!all);
+      setLabel(b, all ? 'ยกเลิกเลือก' : 'เลือกทั้งชั่วโมง');
+    });
+    var list = downloadList();
+    var allRes = list.length && list.every(function (m) { return S.sel.has(m.id); });
+    $('selAllRes').classList.toggle('on', !!allRes);
+    setLabel($('selAllRes'), allRes ? 'ยกเลิกเลือก' : 'เลือกทั้งหมด');
+    var cur = S.view.list[S.view.i];
+    if (cur) {
+      var on = S.sel.has(cur.id);
+      $('vSelect').classList.toggle('on', on);
+      setLabel($('vSelect'), on ? 'เลือกแล้ว' : 'เลือก');
+    }
+  }
+
+  // ============================================================ ดาวน์โหลด
+  function prepareFile(m) {
+    if (S.files[m.id]) return Promise.resolve(S.files[m.id]);
+    if (!S.pendingFiles[m.id]) {
+      S.pendingFiles[m.id] = call('apiDownload', S.code, { id: m.id, s: m.s })
+        .then(function (r) {
+          var blob = dataUrlToBlob(r.dataUrl);
+          var f = { name: r.name || m.n || 'photo.jpg', blob: blob, url: URL.createObjectURL(blob) };
+          S.files[m.id] = f;
+          return f;
+        })
+        .finally(function () { delete S.pendingFiles[m.id]; });
+    }
+    return S.pendingFiles[m.id];
+  }
+
+  function saveBlob(url, name) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_self';
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); }, 1500);
+  }
+
+  async function saveFile(f) {
+    if (IS_IOS && navigator.canShare) {
+      try {
+        var file = new File([f.blob], f.name, { type: f.blob.type });
+        if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    saveBlob(f.url, f.name);
+    toast('ดาวน์โหลด ' + f.name + ' แล้ว');
+  }
+
+  async function downloadOne(m, btn) {
+    if (S.files[m.id]) { if (btn) btn.classList.remove('ready'); await saveFile(S.files[m.id]); return; }
+    if (btn) btn.classList.add('busy');
+    try {
+      var f = await prepareFile(m);
+      if (IS_IOS) {
+        if (btn) btn.classList.add('ready');
+        toast('รูปพร้อมแล้ว แตะปุ่มอีกครั้งเพื่อบันทึก');
+      } else {
+        await saveFile(f);
+      }
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      if (btn) btn.classList.remove('busy');
+    }
+  }
+
+  function uniqueName(name, used) {
+    var base = name.replace(/(\.[^.]+)?$/, ''), ext = (name.match(/\.[^.]+$/) || [''])[0], k = 2, out = name;
+    while (used[out.toLowerCase()]) out = base + ' (' + (k++) + ')' + ext;
+    used[out.toLowerCase()] = true;
+    return out;
+  }
+
+  async function downloadMany(list, btn) {
+    if (btn._ready) { var go = btn._ready; btn._ready = null; btn.classList.remove('ready'); setLabel(btn, btn._origLabel); await go(); return; }
+    if (S.busy) { toast('กำลังเตรียมไฟล์อยู่ รอสักครู่'); return; }
+    list = list.slice();
+    if (!list.length) return;
+    if (list.length === 1) { await downloadOne(list[0], null); return; }
+    if (list.length > MAX_BATCH) { toast('ดาวน์โหลดได้ครั้งละไม่เกิน ' + MAX_BATCH + ' รูป ลองเลือกทีละชั่วโมง'); return; }
+    S.busy = true;
+    btn._origLabel = getLabel(btn);
+    btn.disabled = true;
+    var keepReady = false;
+    try {
+      var files = new Array(list.length), done = 0, failed = 0, next = 0;
+      setLabel(btn, 'กำลังเตรียม 0/' + list.length);
+      var worker = async function () {
+        while (next < list.length) {
+          var k = next++;
+          try { files[k] = await prepareFile(list[k]); } catch (e) { failed++; }
+          done++;
+          setLabel(btn, 'กำลังเตรียม ' + done + '/' + list.length);
+        }
+      };
+      await Promise.all([worker(), worker(), worker()]);
+      files = files.filter(Boolean);
+      if (!files.length) throw new Error('ดาวน์โหลดรูปไม่สำเร็จ ลองใหม่อีกครั้ง');
+      var skipped = failed ? ' (ข้าม ' + failed + ' รูปที่โหลดไม่ได้)' : '';
+
+      if (IS_IOS && navigator.canShare) {
+        var shareFiles = files.map(function (f) { return new File([f.blob], f.name, { type: f.blob.type }); });
+        if (navigator.canShare({ files: shareFiles })) {
+          btn._ready = function () { return navigator.share({ files: shareFiles }).catch(function () {}); };
+          btn._readyCount = S.sel.size;
+          btn.classList.add('ready');
+          setLabel(btn, 'บันทึก ' + files.length + ' รูป');
+          keepReady = true;
+          toast('พร้อมแล้ว แตะ "บันทึก ' + files.length + ' รูป" เพื่อเก็บลงเครื่อง' + skipped);
+          return;
+        }
+      }
+      setLabel(btn, 'กำลังรวมไฟล์');
+      await loadScript(JSZIP_URL);
+      var zip = new JSZip(), used = {};
+      files.forEach(function (f) { zip.file(uniqueName(f.name, used), f.blob); });
+      var blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+      var slug = String(BOOT.appName || 'photos').replace(/[^\w\u0E00-\u0E7F]+/g, '-').replace(/^-|-$/g, '') || 'photos';
+      var url = URL.createObjectURL(blob);
+      saveBlob(url, slug + '-' + files.length + '-photos.zip');
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      toast('ดาวน์โหลด ' + files.length + ' รูปเป็นไฟล์ ZIP แล้ว' + skipped);
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      S.busy = false;
+      btn.disabled = false;
+      if (!keepReady) setLabel(btn, btn._origLabel);
+    }
+  }
+
+  // ============================================================ ดูรูปเต็ม
+  function openViewer(list, i) {
+    S.view = { list: list, i: i };
+    $('viewer').hidden = false;
+    document.body.classList.add('noscroll');
+    $('vTip').hidden = !IS_IOS;
+    renderViewer();
+    $('vClose').focus();
+  }
+  function closeViewer() {
+    $('viewer').hidden = true;
+    document.body.classList.remove('noscroll');
+    $('vImg').removeAttribute('src');
+    S.view = { list: [], i: 0 };
+  }
+  function setDl(state) {
+    var b = $('vDownload');
+    b.dataset.state = state;
+    b.disabled = state === 'loading';
+    b.classList.toggle('ready', state === 'ready' && IS_IOS);
+    setLabel(b, state === 'loading' ? 'กำลังเตรียม' : state === 'error' ? 'ลองใหม่' : state === 'ready' && IS_IOS ? 'บันทึกรูป' : 'ดาวน์โหลด');
+  }
+  function showInViewer(m, src) {
+    var cur = S.view.list[S.view.i];
+    if ($('viewer').hidden || cur !== m) return;
+    $('vImg').src = src;
+    $('vSpin').hidden = true;
+  }
+  // ภาพขนาดดูบนจอ (~1600px) โหลดเร็วกว่าไฟล์ต้นฉบับมาก ไฟล์ต้นฉบับโหลดเมื่อกดดาวน์โหลดเท่านั้น
+  function loadPreview(m) {
+    if (S.previews[m.id]) return showInViewer(m, S.previews[m.id]);
+    var viaServer = function () {
+      call('apiThumbs', S.code, [{ id: m.id, s: m.s }], PREVIEW_SIZE).then(function (map) {
+        if (S.dead || !map || !map[m.id]) return;
+        S.previews[m.id] = URL.createObjectURL(dataUrlToBlob(map[m.id]));
+        showInViewer(m, S.previews[m.id]);
+      }, function () {});
+    };
+    if (BOOT.publicThumbs && !m._direct) {
+      var probe = new Image();
+      probe.referrerPolicy = 'no-referrer';
+      probe.onload = function () { S.previews[m.id] = probe.src; showInViewer(m, probe.src); };
+      probe.onerror = viaServer;
+      probe.src = directUrl(m.id, PREVIEW_SIZE);
+    } else {
+      viaServer();
+    }
+  }
+  function renderViewer() {
+    var list = S.view.list, i = S.view.i, m = list[i];
+    if (!m) return;
+    var src = (S.files[m.id] && S.files[m.id].url) || S.previews[m.id] || S.thumbs[m.id] || '';
+    var img = $('vImg');
+    if (src) img.src = src; else img.removeAttribute('src');
+    $('vSpin').hidden = !!src;
+    $('vCount').innerHTML = (i + 1) + ' / ' + list.length + (hhmm(m.tl) ? '<span>' + hhmm(m.tl) + ' น.</span>' : '');
+    $('vPrev').disabled = i === 0;
+    $('vNext').disabled = i === list.length - 1;
+    syncSelUI();
+    if (!S.thumbs[m.id] && !BOOT.publicThumbs) requestThumb(m);
+    if (!S.files[m.id]) loadPreview(m);
+    setDl(S.files[m.id] ? 'ready' : 'idle');
+  }
+  async function viewerDownload() {
+    var m = S.view.list[S.view.i];
+    if (!m) return;
+    if (S.files[m.id]) { await saveFile(S.files[m.id]); return; }
+    setDl('loading');
+    try {
+      var f = await prepareFile(m);
+      if (S.view.list[S.view.i] !== m) return;
+      if (IS_IOS) { setDl('ready'); toast('รูปพร้อมแล้ว แตะ "บันทึกรูป" อีกครั้ง'); return; }
+      await saveFile(f);
+      setDl('ready');
+    } catch (e) {
+      if (S.view.list[S.view.i] === m) setDl('error');
+      toast(e.message);
+    }
+  }
+  function step(d) {
+    var j = S.view.i + d;
+    if (j < 0 || j >= S.view.list.length) return;
+    S.view.i = j;
+    renderViewer();
+  }
+
+  // ============================================================ ผู้ดูแลระบบ
+  function showAdminForm(on) {
+    $('loginForm').hidden = on || !BOOT.configured;
+    $('adminForm').hidden = !on;
+    $('setupNote').hidden = on || BOOT.configured;
+    setLabel($('adminLink'), on ? 'กลับไปหน้าเข้าใช้งาน' : 'สำหรับผู้ดูแลระบบ');
+    if (on) setTimeout(function () { $('adminPw').focus(); }, 50);
+  }
+  function openAdminFromApp() {
+    stopCamera();
+    $('app').hidden = true;
+    $('login').hidden = false;
+    showAdminForm(true);
+    window.scrollTo(0, 0);
+  }
+  async function adminLogin(pw) {
+    var btn = $('adminBtn');
+    btn.disabled = true;
+    $('adminError').textContent = '';
+    setLabel(btn, 'กำลังเปิดหน้าผู้ดูแล');
+    try {
+      var html = await call('adminShell', pw);
+      swapToAdmin(html, pw);
+    } catch (e) {
+      $('adminError').textContent = e.message;
+      btn.disabled = false;
+      btn.innerHTML = icon('lock') + 'เข้าสู่ระบบผู้ดูแล';
+    }
+  }
+  // แทนที่หน้านี้ด้วยหน้าผู้ดูแลในหน้าต่างเดิม (ไม่ต้องรู้ลิงก์ของเว็บแอป)
+  function swapToAdmin(html, pw) {
+    try { sessionStorage.setItem('pbadmin', pw); } catch (e) {}
+    stopCamera();
+    S.dead = true;
+    if (thumbObserver) thumbObserver.disconnect();
+    if (hourObserver) hourObserver.disconnect();
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    document.querySelectorAll('head style, head link[rel="stylesheet"]').forEach(function (n) { n.remove(); });
+    doc.head.querySelectorAll('style, link[rel="stylesheet"]').forEach(function (n) { document.head.appendChild(document.importNode(n, true)); });
+    if (doc.title) document.title = doc.title;
+    var scripts = Array.prototype.slice.call(doc.body.querySelectorAll('script'));
+    scripts.forEach(function (sc) { sc.parentNode.removeChild(sc); });
+    document.body.className = '';
+    document.body.innerHTML = doc.body.innerHTML;
+    window.scrollTo(0, 0);
+    scripts.forEach(function (old) {
+      var sc = document.createElement('script');
+      sc.textContent = old.textContent;
+      document.body.appendChild(sc);
+    });
+  }
+
+  // ============================================================ events
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('code').value.trim();
+    if (!code) { $('loginError').textContent = 'กรอกรหัสเข้าใช้งานก่อน'; return; }
+    login(code);
+  });
+  $('adminForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('adminPw').value;
+    if (!pw) { $('adminError').textContent = 'กรอกรหัสผ่านก่อน'; return; }
+    adminLogin(pw);
+  });
+  $('adminLink').addEventListener('click', function () {
+    if (STANDALONE) { window.location.href = API_URL + '?page=admin'; return; }
+    var toAdmin = $('adminForm').hidden;
+    if (!toAdmin && S.code) { $('login').hidden = true; $('app').hidden = false; showAdminForm(false); return; }
+    showAdminForm(toAdmin);
+  });
+  $('adminLink2').addEventListener('click', function () {
+    if (STANDALONE) { window.location.href = API_URL + '?page=admin'; return; }
+    openAdminFromApp();
+  });
+  $('consent').addEventListener('change', syncConsent);
+  $('startBtn').addEventListener('click', startCamera);
+  $('cancelBtn').addEventListener('click', function () { stopCamera(); resetScanUI(); });
+  $('selfieInput').addEventListener('change', function () { fromFile(this); });
+  $('pickInput').addEventListener('change', function () { fromFile(this); });
+  document.querySelectorAll('.js-pick').forEach(function (l) {
+    l.addEventListener('click', function (e) { if (!$('consent').checked) { e.preventDefault(); hint('ติ๊กยินยอมก่อน แล้วลองอีกครั้ง', true); } });
+    l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
+  });
+  $('logoutBtn').addEventListener('click', logout);
+  $('tabFace').addEventListener('click', function () { setTab('face'); });
+  $('tabAll').addEventListener('click', function () { setTab('all'); });
+  $('rescanTop').addEventListener('click', function () { clearSelection(); resetResults(); showFace('scan'); });
+  $('emptyRescan').addEventListener('click', function () { clearSelection(); resetResults(); showFace('scan'); });
+  $('dlAllBtn').addEventListener('click', function () { downloadMany(downloadList(), this); });
+  $('selAllRes').addEventListener('click', function () { toggleGroup(downloadList()); });
+  $('galRefresh').addEventListener('click', function () { loadGallery(); });
+  $('selClear').addEventListener('click', clearSelection);
+  $('selDownload').addEventListener('click', function () { downloadMany(Array.from(S.sel.values()), this); });
+  $('vClose').addEventListener('click', closeViewer);
+  $('vPrev').addEventListener('click', function () { step(-1); });
+  $('vNext').addEventListener('click', function () { step(1); });
+  $('vSelect').addEventListener('click', function () { var m = S.view.list[S.view.i]; if (m) toggleSel(m); });
+  $('vDownload').addEventListener('click', viewerDownload);
+  document.addEventListener('keydown', function (e) {
+    if (S.dead || !$('viewer') || $('viewer').hidden) return;
+    if (e.key === 'Escape') closeViewer();
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  (function swipe() {
+    var x0 = null, stage = $('vStage');
+    stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    });
+  })();
+  window.addEventListener('pagehide', function () { if (!S.dead) stopCamera(); });
+
+  // ============================================================ เริ่ม
+  function start() {
+  renderBrand();
+  $('login').hidden = false;
+  if (!BOOT.needCode) { $('code').hidden = true; document.querySelector('label[for="code"]').hidden = true; }
+  if (!BOOT.configured) {
+    $('loginForm').hidden = true;
+    $('setupNote').hidden = false;
+  } else if (!BOOT.needCode) {
+    login('', true);
+  } else if (BOOT.presetCode) {
+    quickLogin(BOOT.presetCode);
+  } else if (load(codeKey())) {
+    quickLogin(load(codeKey()));
+  }
+  }
+
+  if (!STANDALONE) {
+    start();
+  } else {
+    // หน้าเว็บที่ฝากไว้ภายนอก: โหลดค่าตั้งต้นจากเซิร์ฟเวอร์ก่อน
+    renderBrand();
+    $('login').hidden = false;
+    $('loginForm').hidden = true;
+    var note = $('setupNote');
+    note.hidden = false;
+    note.style.color = 'var(--muted)';
+    note.textContent = 'กำลังเชื่อมต่อระบบ';
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(String(API_URL).trim())) {
+      note.style.color = '';
+      note.textContent = 'ยังไม่ได้ใส่ลิงก์เว็บแอป (ลงท้าย /exec) ใน API_URL ของไฟล์ photo-search.html';
+    } else {
+      API_URL = String(API_URL).trim();
+      call('apiBoot').then(function (b) {
+        BOOT = b;
+        BOOT.appUrl = API_URL;
+        BOOT.livePageUrl = '';
+        BOOT.presetCode = (new URLSearchParams(location.search).get('code') || '').slice(0, 64);
+        note.hidden = true;
+        note.style.color = '';
+        note.textContent = 'ผู้จัดงานยังตั้งค่าระบบไม่เสร็จ กรุณาแจ้งเจ้าหน้าที่';
+        $('loginForm').hidden = false;
+        start();
+      }, function (e) {
+        note.style.color = '';
+        note.textContent = 'เชื่อมต่อระบบไม่ได้: ' + e.message;
+      });
+    }
+  }
+})();
+</script>
+</body>
+</html>
